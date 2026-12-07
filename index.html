@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaTrace EDU — Critical Thinking & Virtual Water Lab</title>
+  <style>
+    :root {
+      --bg-top: #f7f9fb;
+      --bg-bot: #eef5ff;
+      --navy-900: #0A2540;
+      --navy-800: #101828;
+      --blue-700: #023E8A;
+      --blue-500: #0096C7;
+      --blue-400: #2E90FA;
+      --slate-700: #344054;
+      --slate-600: #475467;
+      --slate-500: #667085;
+      --slate-400: #98A2B3;
+      --border-light: #EAECF0;
+      --border-med: #D0D5DD;
+      --emerald-500: #12B76A;
+      --amber-500: #F79009;
+      --red-600: #D92D20;
+      --purple-500: #7E56D9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      color: var(--navy-800);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Ambient Background Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -120px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(219,234,254,0.75) 0%, rgba(219,234,254,0) 70%);
+      border-radius: 50%;
+    }
+    .orb-2 {
+      position: absolute;
+      top: 18%;
+      right: -160px;
+      width: 720px;
+      height: 720px;
+      background: radial-gradient(circle, rgba(224,242,254,0.8) 0%, rgba(224,242,254,0) 70%);
+      border-radius: 50%;
+    }
+    .dot-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: radial-gradient(var(--navy-900) 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid rgba(16, 24, 40, 0.07);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--navy-900);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(10, 37, 64, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy-900);
+    }
+    .badge-module {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      color: var(--slate-700);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #EEF2F6;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 999px;
+      padding: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(10, 37, 64, 0.18);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .hero-title {
+      font-size: clamp(26px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--navy-900);
+      line-height: 1.1;
+    }
+    .hero-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--slate-600);
+      max-width: 640px;
+    }
+    .prov-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      color: var(--slate-600);
+      font-weight: 500;
+      cursor: help;
+    }
+
+    /* Layout Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 84px;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 32px rgba(2, 62, 138, 0.06);
+    }
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy-900);
+      line-height: 1.25;
+    }
+    .card-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--slate-500);
+    }
+
+    /* Inputs */
+    .input-wrap {
+      margin-top: 16px;
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      pointer-events: none;
+    }
+    .text-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 88px 0 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--navy-800);
+      transition: all 0.15s ease;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--blue-700);
+      box-shadow: 0 0 0 4px rgba(2, 62, 138, 0.11);
+    }
+    .input-unit {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: #F2F4F7;
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+      display: grid;
+      place-items: center;
+    }
+    .warning-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FEDF89;
+      color: #92400E;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    /* Meal Slot Selector */
+    .slot-bar {
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .slot-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+    .slot-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .slot-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: #EEF2F6;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .slot-btn.active {
+      background: var(--blue-700);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 62, 138, 0.2);
+    }
+
+    /* Category Chips */
+    .chips-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      padding: 7px 13px;
+      background: #EEF1F6;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      border: 1px solid rgba(16, 24, 40, 0.04);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      background: #E3E8EF;
+      transform: translateY(-1px);
+    }
+    .chip.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(10, 37, 64, 0.16);
+    }
+
+    /* Menu List */
+    .menu-list {
+      margin-top: 14px;
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid rgba(16, 24, 40, 0.07);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    .menu-list::-webkit-scrollbar { width: 6px; }
+    .menu-list::-webkit-scrollbar-thumb { background: #D0D5DD; border-radius: 999px; }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-bottom: 1px solid #F2F4F7;
+      gap: 12px;
+      transition: background 0.15s ease;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #F8FAFF; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name {
+      font-weight: 600;
+      font-size: 13.8px;
+      color: var(--navy-800);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .item-jp {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--slate-500);
+    }
+    .item-details {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+    .prov-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #EFF4FF;
+      color: #1849A9;
+      border: 1px solid #D1E0FF;
+      text-transform: uppercase;
+    }
+    .prov-tag.est {
+      background: #FFFAEB;
+      color: #B54708;
+      border-color: #FEDF89;
+    }
+    .btn-add {
+      background: var(--navy-900);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 13px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .btn-add:hover {
+      background: var(--blue-700);
+      transform: translateY(-1px);
+    }
+
+    /* My Day Tray */
+    .tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tray-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-pill {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--navy-900);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .btn-clear {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      background: transparent;
+      border: 1px solid var(--border-light);
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-clear:hover {
+      color: var(--red-600);
+      border-color: #FDA29B;
+      background: #FEF3F2;
+    }
+    .my-day-list {
+      margin-top: 14px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .empty-state {
+      border: 1px dashed var(--border-med);
+      background: #FCFCFD;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .slot-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-500);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .my-day-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      background: #F8FAFC;
+      border: 1px solid #EEF2F7;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 25px;
+      height: 25px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-700);
+      display: grid;
+      place-items: center;
+    }
+    .qty-btn:hover { background: #F2F4F7; }
+    .remove-btn {
+      width: 25px;
+      height: 25px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--slate-400);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .remove-btn:hover { background: #FEF3F2; color: var(--red-600); }
+
+    /* Primary Calculate Button */
+    .btn-calc {
+      margin-top: 16px;
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(100deg, var(--blue-700) 0%, var(--blue-500) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(2, 62, 138, 0.22);
+      transition: all 0.2s ease;
+    }
+    .btn-calc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(2, 62, 138, 0.28);
+    }
+
+    /* Results Card & Metrics */
+    .results-top-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .results-top-grid { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+    }
+    .stat-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+    }
+    .stat-val {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+    }
+    .stat-val.accent {
+      background: linear-gradient(100deg, var(--navy-900) 0%, var(--blue-700) 55%, var(--blue-500) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Equivalence Strip */
+    .equiv-strip {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .equiv-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #175CD3;
+      background: #EFF4FF;
+      border: 1px solid #D1E0FF;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Benchmark Bar Chart */
+    .bench-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #F9FAFB;
+      border: 1px solid var(--border-light);
+    }
+    .bench-row {
+      margin-top: 8px;
+    }
+    .bench-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 4px;
+    }
+    .bench-track {
+      width: 100%;
+      height: 8px;
+      background: #E4E7EC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bench-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .ratio-box {
+      margin-top: 14px;
+      background: #FFFBEB;
+      border: 1px solid #FEDF89;
+      border-left: 4px solid var(--amber-500);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      font-weight: 500;
+      color: #7A2E0E;
+      line-height: 1.5;
+    }
+
+    /* Donut & Breakdown Grid */
+    .viz-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .viz-grid { grid-template-columns: 1fr; }
+    }
+    .donut-box {
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background: #F9FAFB;
+      padding: 14px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .legend-item:hover, .legend-item.active {
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Breakdown Table */
+    .table-box {
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      background: #ffffff;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #F9FAFB;
+      z-index: 1;
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      font-weight: 700;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #F2F4F7;
+      color: var(--navy-800);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* What-If Swap Simulator */
+    .swap-card {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #ECFDF3;
+      border: 1px solid #ABEFC6;
+      color: #065F46;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Reflection Box */
+    .reflection-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+    }
+    .reflection-textarea {
+      margin-top: 8px;
+      width: 100%;
+      min-height: 72px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-med);
+      font-size: 13px;
+      resize: vertical;
+    }
+    .reflection-textarea:focus {
+      outline: none;
+      border-color: var(--blue-700);
+    }
+
+    .btn-copy {
+      margin-top: 14px;
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-copy:hover {
+      background: var(--blue-700);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    <div class="dot-grid"></div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C12 2.5 5.5 9.2 5.5 14.5C5.5 18.09 8.41 21 12 21C15.59 21 18.5 18.09 18.5 14.5C18.5 9.2 12 2.5 12 2.5Z" fill="white"/>
+            <path d="M9.2 14.2C8.6 14.2 8.2 13.6 8.6 13.1C9.4 12 10.6 10.3 11.3 9.2" stroke="#0A2540" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">AquaTrace <span style="color:var(--blue-500)">EDU</span></span>
+        </div>
+        <span class="badge-module">
+          <span class="pulse-dot"></span>
+          <span id="ui-badge">Yamagata Univ • Critical Thinking Lab</span>
+        </span>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="lang-ja" onclick="setLang('ja')">日本語</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-bar">
+      <div>
+        <h1 class="hero-title" id="ui-hero-title">Virtual Water Calculator</h1>
+        <p class="hero-sub" id="ui-hero-sub">
+          Estimate the hidden supply-chain water behind everything you ate and drank yesterday. Test your mental model against physical reality.
+        </p>
+      </div>
+      <div class="prov-legend">
+        <span class="legend-pill" title="Water Footprint Network (Global/National Hydrological Studies)">
+          <span style="width:7px;height:7px;border-radius:50%;background:#2E90FA"></span> WFN
+        </span>
+        <span class="legend-pill" title="Ministry of the Environment, Japan (環境省 Virtual Water Database)">
+          <span style="width:7px;height:7px;border-radius:50%;background:#12B76A"></span> MoE (環境省)
+        </span>
+        <span class="legend-pill" title="Composite Dish Recipe Breakdown">
+          <span style="width:7px;height:7px;border-radius:50%;background:#7E56D9"></span> RECIPE
+        </span>
+        <span class="legend-pill" title="Aquaculture / Feed / Processing Estimate">
+          <span style="width:7px;height:7px;border-radius:50%;background:#F79009"></span> EST ⚑
+        </span>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: HYPOTHESIS & INVENTORY -->
+      <div class="col-stack">
+        <!-- STEP 1 -->
+        <section class="card">
+          <div class="eyebrow" id="ui-s1-eyebrow">STEP 01 • HYPOTHESIS (PREDICTION)</div>
+          <h2 class="card-title" id="ui-s1-title">How much virtual water did you consume yesterday?</h2>
+          <p class="card-desc" id="ui-s1-desc">
+            Before looking at any numbers, record your intuitive guess for your entire day's food and drinks (excluding plain drinking water).
+          </p>
+          <div class="input-wrap">
+            <div class="input-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5c-1.5 1.8-6 7.2-6 11 0 3.3 2.7 6 6 6s6-2.7 6-6c0-3.8-4.5-9.2-6-11Z" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+            </div>
+            <input type="number" id="guess-input" class="text-input" min="1" step="10" placeholder="Enter your hypothesis in liters (e.g., 800)">
+            <div class="input-unit">L / day</div>
+          </div>
+          <div id="guess-warning" class="warning-banner"></div>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div class="eyebrow" id="ui-s2-eyebrow">STEP 02 • DAILY CONSUMPTION INVENTORY</div>
+              <h2 class="card-title" id="ui-s2-title">What did you actually eat and drink?</h2>
+            </div>
+            <span id="item-counter-badge" style="font-size:11.5px;font-weight:600;color:var(--slate-500);background:#F9FAFB;padding:4px 10px;border-radius:999px;border:1px solid var(--border-light);">
+              0 items shown
+            </span>
+          </div>
+
+          <!-- Meal Time Slot Selector -->
+          <div class="slot-bar">
+            <span class="slot-label" id="ui-slot-label">Adding to meal slot:</span>
+            <div class="slot-pills" id="slot-pills"></div>
+          </div>
+
+          <!-- Search Input -->
+          <div class="input-wrap" style="margin-top:12px;">
+            <div class="input-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <input type="text" id="search-input" class="text-input" style="padding-right:16px;" placeholder="Search campus meals, konbini items, drinks (English or 日本語)...">
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="chips-wrap" id="category-chips"></div>
+
+          <!-- Food Menu List -->
+          <div class="menu-list" id="menu-list"></div>
+
+          <div style="margin-top:10px;font-size:11.5px;color:var(--slate-400);display:flex;align-items:center;gap:6px;">
+            <span style="width:5px;height:5px;border-radius:50%;background:var(--slate-400);"></span>
+            <span id="ui-blind-note">Virtual water coefficients are intentionally hidden during Step 02 to protect your hypothesis from anchoring bias.</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: MY DAY TRAY & STEP 3 RESULTS -->
+      <div class="col-stack sticky-col">
+        <!-- MY DAY TRAY -->
+        <section class="card">
+          <div class="tray-header">
+            <div>
+              <div class="eyebrow" id="ui-tray-eyebrow">YOUR LOGGED DIET</div>
+              <h2 class="card-title" id="ui-tray-title">My Yesterday</h2>
+            </div>
+            <div class="tray-actions">
+              <button type="button" class="btn-clear hidden" id="btn-clear-all" onclick="clearAll()">Reset</button>
+              <span class="count-pill" id="total-qty-pill">0</span>
+            </div>
+          </div>
+
+          <div class="my-day-list" id="my-day-list"></div>
+
+          <div id="calc-error" class="warning-banner"></div>
+
+          <button type="button" class="btn-calc" onclick="calculateFootprint()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8Z" fill="white"/>
+            </svg>
+            <span id="ui-btn-calc">Reveal My Water Footprint</span>
+          </button>
+        </section>
+
+        <!-- STEP 3: ASSESSMENT RESULTS -->
+        <section class="card hidden" id="results-card">
+          <div class="eyebrow" id="ui-s3-eyebrow">STEP 03 • CRITICAL THINKING ASSESSMENT</div>
+          <h2 class="card-title" id="ui-s3-title">Hypothesis vs. Supply-Chain Reality</h2>
+
+          <!-- Top 3 Comparison Stat Boxes -->
+          <div class="results-top-grid">
+            <div class="stat-box">
+              <div class="stat-label" id="ui-stat-guess">Your Hypothesis</div>
+              <div class="stat-val" id="res-guess">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="ui-stat-actual">Actual Footprint</div>
+              <div class="stat-val accent" id="res-total">0 L</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="ui-stat-ratio">Actual / Guess</div>
+              <div class="stat-val" id="res-ratio">—</div>
+            </div>
+          </div>
+
+          <!-- Physical Equivalences -->
+          <div class="equiv-strip">
+            <span class="equiv-badge" id="res-bathtubs">≈ 0.0 bathtubs (200L)</span>
+            <span class="equiv-badge" id="res-bottles">≈ 0 PET bottles (500ml)</span>
+          </div>
+
+          <!-- Diagnostic Insight Box -->
+          <div class="ratio-box" id="ratio-box"></div>
+
+          <!-- Benchmark Comparison Bars -->
+          <div class="bench-box">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate-700);margin-bottom:8px;" id="ui-bench-title">
+              Scale Comparison (Liters / Day)
+            </div>
+            <div class="bench-row">
+              <div class="bench-meta">
+                <span id="ui-bench-direct">Japan Direct Household Tap Water (Shower, Cooking, Laundry)</span>
+                <span>~214 L</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill" id="bar-direct" style="width:7%;background:#98A2B3;"></div>
+              </div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-meta">
+                <span id="ui-bench-you">Your Diet Virtual Water Yesterday</span>
+                <span id="bench-you-val">0 L</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill" id="bar-you" style="width:0%;background:var(--blue-500);"></div>
+              </div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-meta">
+                <span id="ui-bench-jp">Japan Daily Dietary Virtual Water Average (MoE)</span>
+                <span>~3,000 L</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill" id="bar-jp" style="width:100%;background:var(--navy-900);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Donut + Item Table -->
+          <div class="viz-grid">
+            <div class="donut-box">
+              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate-700);margin-bottom:10px;" id="ui-cat-title">
+                Category Share
+              </div>
+              <div style="display:flex;justify-content:center;">
+                <svg width="165" height="165" viewBox="0 0 100 100" id="donut-svg"></svg>
+              </div>
+              <div id="donut-legend" style="margin-top:12px;display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
+
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate-700);margin-bottom:8px;" id="ui-table-title">
+                Itemized Footprint (Highest First)
+              </div>
+              <div class="table-box">
+                <table>
+                  <thead>
+                    <tr>
+                      <th id="th-item">Item</th>
+                      <th id="th-slot">Meal</th>
+                      <th id="th-qty">Qty</th>
+                      <th id="th-vw">VW (L)</th>
+                      <th id="th-src">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody id="breakdown-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Counterfactual Swap Insight -->
+          <div class="swap-card" id="swap-insight"></div>
+
+          <!-- Critical Thinking Reflection Input -->
+          <div class="reflection-box">
+            <label for="reflection-input" style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);" id="ui-refl-label">
+              Critical Thinking Reflection (Included in LMS Copy):
+            </label>
+            <p style="font-size:11.5px;color:var(--slate-600);margin-top:3px;" id="ui-refl-prompt">
+              Why did your initial hypothesis differ from the calculated total? Which single ingredient or meal surprised you the most, and why is this water invisible to consumers in Japan?
+            </p>
+            <textarea id="reflection-input" class="reflection-textarea" placeholder="Write 2–3 sentences analyzing your mental model vs. supply-chain reality..."></textarea>
+          </div>
+
+          <button type="button" class="btn-copy" onclick="copyReport()">
+            <span id="copy-btn-text">Copy Complete Report for LMS Submission</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ITEMS = [
+      // Staples & Dishes
+      {id:"rice", cat:"Staples & Dishes", name:"White rice", jp:"白米 (ご飯)", serving:"1 bowl (150g)", vw:375, prov:"WFN"},
+      {id:"onigiri", cat:"Staples & Dishes", name:"Onigiri (Rice ball)", jp:"おにぎり", serving:"1 pc", vw:260, prov:"RECIPE"},
+      {id:"shokupan", cat:"Staples & Dishes", name:"Shokupan (Toast bread)", jp:"食パン", serving:"1 slice", vw:110, prov:"WFN"},
+      {id:"curry_rice", cat:"Staples & Dishes", name:"Curry rice", jp:"カレーライス", serving:"1 plate", vw:880, prov:"RECIPE"},
+      {id:"gyudon", cat:"Staples & Dishes", name:"Gyudon (Beef bowl)", jp:"牛丼", serving:"1 bowl", vw:1740, prov:"RECIPE"},
+      {id:"katsudon", cat:"Staples & Dishes", name:"Katsudon (Pork cutlet bowl)", jp:"カツ丼", serving:"1 bowl", vw:1275, prov:"RECIPE"},
+      {id:"oyakodon", cat:"Staples & Dishes", name:"Oyakodon (Chicken & egg bowl)", jp:"親子丼", serving:"1 bowl", vw:1010, prov:"RECIPE"},
+      {id:"ramen", cat:"Staples & Dishes", name:"Ramen / Cup Noodle", jp:"ラーメン・カップ麺", serving:"1 bowl", vw:540, prov:"RECIPE"},
+      {id:"udon", cat:"Staples & Dishes", name:"Udon", jp:"うどん", serving:"1 bowl", vw:240, prov:"RECIPE"},
+      {id:"soba", cat:"Staples & Dishes", name:"Soba", jp:"そば", serving:"1 bowl", vw:180, prov:"RECIPE"},
+      {id:"yakisoba", cat:"Staples & Dishes", name:"Yakisoba", jp:"焼きそば", serving:"1 plate", vw:455, prov:"RECIPE"},
+      {id:"sushi", cat:"Staples & Dishes", name:"Sushi", jp:"寿司", serving:"6 pcs", vw:510, prov:"RECIPE"},
+      {id:"bento", cat:"Staples & Dishes", name:"Konbini Bento", jp:"コンビニ弁当", serving:"1 box", vw:810, prov:"RECIPE"},
+      {id:"sandwich", cat:"Staples & Dishes", name:"Konbini Sandwich", jp:"サンドイッチ", serving:"1 pack", vw:430, prov:"RECIPE"},
+      {id:"korokke", cat:"Staples & Dishes", name:"Korokke (Croquette)", jp:"コロッケ", serving:"1 pc", vw:220, prov:"RECIPE"},
+      {id:"fries", cat:"Staples & Dishes", name:"French fries", jp:"フライドポテト", serving:"1 pack", vw:110, prov:"RECIPE"},
+      {id:"pizza", cat:"Staples & Dishes", name:"Pizza", jp:"ピザ", serving:"1 slice", vw:240, prov:"RECIPE"},
+      {id:"pasta", cat:"Staples & Dishes", name:"Pasta", jp:"パスタ", serving:"1 plate", vw:410, prov:"RECIPE"},
+      {id:"imoni", cat:"Staples & Dishes", name:"Imoni (Yamagata taro & beef soup)", jp:"山形芋煮 (牛肉)", serving:"1 bowl", vw:500, prov:"RECIPE"},
+      {id:"hayashi_rice", cat:"Staples & Dishes", name:"Hayashi Rice", jp:"ハヤシライス", serving:"1 plate", vw:850, prov:"RECIPE"},
+      {id:"omurice", cat:"Staples & Dishes", name:"Omurice", jp:"オムライス", serving:"1 plate", vw:900, prov:"RECIPE"},
+
+      // Meat, Egg, Soy
+      {id:"karaage", cat:"Meat, Egg, Soy", name:"Karaage (Fried chicken)", jp:"鶏の唐揚げ", serving:"1 serving", vw:500, prov:"RECIPE"},
+      {id:"tonkatsu", cat:"Meat, Egg, Soy", name:"Tonkatsu (Pork cutlet)", jp:"とんかつ", serving:"1 pc", vw:700, prov:"RECIPE"},
+      {id:"shogayaki", cat:"Meat, Egg, Soy", name:"Pork Shogayaki", jp:"豚の生姜焼き", serving:"1 serving", vw:610, prov:"RECIPE"},
+      {id:"yakitori", cat:"Meat, Egg, Soy", name:"Yakitori", jp:"焼き鳥", serving:"2 skewers", vw:345, prov:"RECIPE"},
+      {id:"hamburg", cat:"Meat, Egg, Soy", name:"Hamburg Steak", jp:"ハンバーグ", serving:"1 pc", vw:1170, prov:"RECIPE"},
+      {id:"nikujaga", cat:"Meat, Egg, Soy", name:"Nikujaga", jp:"肉じゃが", serving:"1 bowl", vw:800, prov:"RECIPE"},
+      {id:"yakiniku", cat:"Meat, Egg, Soy", name:"Yakiniku (BBQ beef)", jp:"焼肉 (牛肉)", serving:"1 serving", vw:1860, prov:"RECIPE"},
+      {id:"tamagoyaki", cat:"Meat, Egg, Soy", name:"Tamagoyaki", jp:"卵焼き", serving:"1 pc", vw:340, prov:"RECIPE"},
+      {id:"boiled_egg", cat:"Meat, Egg, Soy", name:"Egg (Boiled / Raw)", jp:"卵 (生卵・ゆで卵)", serving:"1 pc", vw:165, prov:"WFN"},
+      {id:"natto", cat:"Meat, Egg, Soy", name:"Natto (Fermented soybeans)", jp:"納豆", serving:"1 pack", vw:100, prov:"MoE"},
+      {id:"tofu", cat:"Meat, Egg, Soy", name:"Tofu (Hiyayakko)", jp:"豆腐 (冷奴)", serving:"1/2 block", vw:150, prov:"MoE"},
+      {id:"miso_soup", cat:"Meat, Egg, Soy", name:"Miso soup", jp:"味噌汁", serving:"1 bowl", vw:70, prov:"RECIPE"},
+
+      // Seafood
+      {id:"salmon", cat:"Seafood ⚑", name:"Grilled Salmon (Shioyaki)", jp:"焼き鮭", serving:"1 fillet", vw:240, prov:"EST ⚑"},
+      {id:"saba_miso", cat:"Seafood ⚑", name:"Saba-miso-ni (Simmered mackerel)", jp:"サバの味噌煮", serving:"1 fillet", vw:140, prov:"EST ⚑"},
+      {id:"saba", cat:"Seafood ⚑", name:"Grilled Saba (Mackerel)", jp:"サバの塩焼き", serving:"1 fillet", vw:90, prov:"EST ⚑"},
+      {id:"aji", cat:"Seafood ⚑", name:"Aji (Horse mackerel)", jp:"アジフライ・塩焼き", serving:"1 pc", vw:80, prov:"EST ⚑"},
+      {id:"iwashi", cat:"Seafood ⚑", name:"Iwashi (Sardine)", jp:"イワシ", serving:"1 pc", vw:60, prov:"EST ⚑"},
+      {id:"tuna", cat:"Seafood ⚑", name:"Tuna sashimi", jp:"マグロ刺身", serving:"5 slices", vw:60, prov:"EST ⚑"},
+      {id:"ebi", cat:"Seafood ⚑", name:"Ebi tempura", jp:"エビ天ぷら", serving:"2 pcs", vw:160, prov:"EST ⚑"},
+      {id:"unagi", cat:"Seafood ⚑", name:"Unagi (Farmed eel)", jp:"うなぎ蒲焼", serving:"1 fillet", vw:400, prov:"EST ⚑"},
+      {id:"nori", cat:"Seafood ⚑", name:"Nori (Seaweed)", jp:"焼き海苔", serving:"1 sheet", vw:1, prov:"EST ⚑"},
+
+      // Vegetable Sides
+      {id:"salad", cat:"Vegetable Sides", name:"Mixed Konbini Salad", jp:"ミックスサラダ", serving:"1 bowl/pack", vw:70, prov:"WFN"},
+      {id:"yasai_itame", cat:"Vegetable Sides", name:"Yasai Itame (Veg stir-fry)", jp:"野菜炒め", serving:"1 serving", vw:205, prov:"RECIPE"},
+      {id:"kimchi", cat:"Vegetable Sides", name:"Kimchi", jp:"キムチ", serving:"1 small plate", vw:20, prov:"WFN"},
+      {id:"potato_salad", cat:"Vegetable Sides", name:"Potato salad", jp:"ポテトサラダ", serving:"1 serving", vw:135, prov:"RECIPE"},
+      {id:"ohitashi", cat:"Vegetable Sides", name:"Ohitashi (Spinach)", jp:"ほうれん草のお浸し", serving:"1 portion", vw:40, prov:"WFN"},
+      {id:"tsukemono", cat:"Vegetable Sides", name:"Tsukemono (Pickles)", jp:"漬物", serving:"1 portion", vw:30, prov:"WFN"},
+
+      // Fruit
+      {id:"banana", cat:"Fruit", name:"Banana", jp:"バナナ", serving:"1 pc", vw:95, prov:"WFN"},
+      {id:"apple", cat:"Fruit", name:"Apple", jp:"りんご", serving:"1 pc", vw:200, prov:"WFN"},
+      {id:"mikan", cat:"Fruit", name:"Mikan (Mandarin)", jp:"みかん", serving:"2 pcs", vw:55, prov:"WFN"},
+      {id:"la_france", cat:"Fruit", name:"La France (Yamagata pear)", jp:"山形ラ・フランス", serving:"1 pc", vw:180, prov:"WFN"},
+      {id:"strawberry", cat:"Fruit", name:"Strawberry", jp:"いちご", serving:"5 pcs", vw:60, prov:"WFN"},
+      {id:"persimmon", cat:"Fruit", name:"Persimmon (Kaki)", jp:"柿", serving:"1 pc", vw:160, prov:"WFN"},
+      {id:"watermelon", cat:"Fruit", name:"Watermelon", jp:"スイカ", serving:"1 slice", vw:45, prov:"WFN"},
+      {id:"grapes", cat:"Fruit", name:"Grapes", jp:"ぶどう", serving:"1 bunch", vw:120, prov:"WFN"},
+
+      // Sweets & Snacks
+      {id:"chocolate", cat:"Sweets & Snacks", name:"Chocolate bar", jp:"板チョコ", serving:"1 bar (50g)", vw:850, prov:"WFN"},
+      {id:"melonpan", cat:"Sweets & Snacks", name:"Melonpan", jp:"メロンパン", serving:"1 pc", vw:220, prov:"RECIPE"},
+      {id:"anpan", cat:"Sweets & Snacks", name:"Anpan (Sweet bean bun)", jp:"あんパン", serving:"1 pc", vw:170, prov:"RECIPE"},
+      {id:"cake", cat:"Sweets & Snacks", name:"Cake slice", jp:"ショートケーキ", serving:"1 slice", vw:290, prov:"RECIPE"},
+      {id:"ice_cream", cat:"Sweets & Snacks", name:"Ice cream", jp:"アイスクリーム", serving:"1 cup", vw:130, prov:"WFN"},
+      {id:"pudding", cat:"Sweets & Snacks", name:"Pudding", jp:"プリン", serving:"1 cup", vw:170, prov:"RECIPE"},
+      {id:"yogurt", cat:"Sweets & Snacks", name:"Yogurt", jp:"ヨーグルト", serving:"1 cup", vw:100, prov:"WFN"},
+      {id:"chips", cat:"Sweets & Snacks", name:"Potato chips", jp:"ポテトチップス", serving:"1 bag", vw:120, prov:"RECIPE"},
+      {id:"pocky", cat:"Sweets & Snacks", name:"Pocky / Chocolate snack", jp:"ポッキー・チョコ菓子", serving:"1 box", vw:140, prov:"RECIPE"},
+      {id:"cookies", cat:"Sweets & Snacks", name:"Cookies", jp:"クッキー", serving:"1 pack", vw:125, prov:"WFN"},
+      {id:"mochi", cat:"Sweets & Snacks", name:"Mochi (Rice cake)", jp:"お餅・大福", serving:"2 pcs", vw:170, prov:"RECIPE"},
+      {id:"senbei", cat:"Sweets & Snacks", name:"Senbei (Rice cracker)", jp:"せんべい", serving:"1 pack", vw:65, prov:"RECIPE"},
+
+      // Drinks
+      {id:"coffee", cat:"Drinks", name:"Drip coffee (Black)", jp:"ドリップコーヒー", serving:"1 cup", vw:189, prov:"WFN"},
+      {id:"latte", cat:"Drinks", name:"Cafe latte", jp:"カフェラテ", serving:"1 cup", vw:340, prov:"RECIPE"},
+      {id:"canned_coffee", cat:"Drinks", name:"Canned coffee", jp:"缶コーヒー", serving:"1 can", vw:190, prov:"RECIPE"},
+      {id:"green_tea", cat:"Drinks", name:"Green tea (PET / Cup)", jp:"緑茶", serving:"500ml / cup", vw:36, prov:"WFN"},
+      {id:"mugicha", cat:"Drinks", name:"Mugicha (Barley tea)", jp:"麦茶", serving:"500ml", vw:10, prov:"EST"},
+      {id:"oolong", cat:"Drinks", name:"Oolong tea", jp:"烏龍茶", serving:"500ml", vw:60, prov:"EST"},
+      {id:"black_tea", cat:"Drinks", name:"Black tea", jp:"紅茶", serving:"1 cup", vw:36, prov:"WFN"},
+      {id:"milk", cat:"Drinks", name:"Dairy Milk", jp:"牛乳", serving:"1 glass (200ml)", vw:200, prov:"WFN"},
+      {id:"soy_milk", cat:"Drinks", name:"Soy milk", jp:"豆乳", serving:"1 glass (200ml)", vw:55, prov:"MoE"},
+      {id:"apple_juice", cat:"Drinks", name:"Apple juice", jp:"りんごジュース", serving:"1 glass", vw:220, prov:"WFN"},
+      {id:"orange_juice", cat:"Drinks", name:"Orange juice", jp:"オレンジジュース", serving:"1 glass", vw:180, prov:"WFN"},
+      {id:"cola", cat:"Drinks", name:"Cola / Soda", jp:"コーラ・炭酸飲料", serving:"500ml", vw:100, prov:"EST"},
+      {id:"sports_drink", cat:"Drinks", name:"Sports drink", jp:"スポーツドリンク", serving:"500ml", vw:55, prov:"EST"}
+    ];
+
+    const CAT_COLORS = {
+      "Staples & Dishes": "#0A2540",
+      "Meat, Egg, Soy": "#D92D20",
+      "Seafood ⚑": "#0096C7",
+      "Vegetable Sides": "#12B76A",
+      "Fruit": "#F79009",
+      "Sweets & Snacks": "#7E56D9",
+      "Drinks": "#2E90FA"
+    };
+
+    const MEAL_SLOTS = [
+      {id: "Breakfast", en: "Breakfast", ja: "朝食"},
+      {id: "Lunch", en: "Lunch", ja: "昼食"},
+      {id: "Dinner", en: "Dinner", ja: "夕食"},
+      {id: "Snacks & Drinks", en: "Snacks & Drinks", ja: "間食・飲料"}
+    ];
+
+    const I18N = {
+      en: {
+        badge: "Yamagata Univ • Critical Thinking Lab",
+        heroTitle: "Virtual Water Calculator",
+        heroSub: "Estimate the hidden supply-chain water behind everything you ate and drank yesterday. Test your mental model against physical reality.",
+        s1Eyebrow: "STEP 01 • HYPOTHESIS (PREDICTION)",
+        s1Title: "How much virtual water did you consume yesterday?",
+        s1Desc: "Before looking at any numbers, record your intuitive guess for your entire day's food and drinks (excluding plain drinking water).",
+        s2Eyebrow: "STEP 02 • DAILY CONSUMPTION INVENTORY",
+        s2Title: "What did you actually eat and drink?",
+        slotLabel: "Adding to meal slot:",
+        blindNote: "Virtual water coefficients are intentionally hidden during Step 02 to protect your hypothesis from anchoring bias.",
+        trayEyebrow: "YOUR LOGGED DIET",
+        trayTitle: "My Yesterday",
+        btnCalc: "Reveal My Water Footprint",
+        s3Eyebrow: "STEP 03 • CRITICAL THINKING ASSESSMENT",
+        s3Title: "Hypothesis vs. Supply-Chain Reality",
+        statGuess: "Your Hypothesis",
+        statActual: "Actual Footprint",
+        statRatio: "Actual / Guess",
+        benchTitle: "Scale Comparison (Liters / Day)",
+        benchDirect: "Japan Direct Household Tap Water (Shower, Cooking, Laundry)",
+        benchYou: "Your Diet Virtual Water Yesterday",
+        benchJp: "Japan Daily Dietary Virtual Water Average (MoE)",
+        catTitle: "Category Share",
+        tableTitle: "Itemized Footprint (Highest First)",
+        reflLabel: "Critical Thinking Reflection (Included in LMS Copy):",
+        reflPrompt: "Why did your initial hypothesis differ from the calculated total? Which single ingredient or meal surprised you the most, and why is this water invisible to consumers in Japan?",
+        copyBtn: "Copy Complete Report for LMS Submission"
+      },
+      ja: {
+        badge: "山形大学 • クリティカルシンキング演習",
+        heroTitle: "バーチャルウォーター (仮想水) 計算機",
+        heroSub: "昨日食べた食事や飲み物の背後に隠れた「サプライチェーンの水」を推計し、自分の直感（仮説）と現実のデータギャップを検証します。",
+        s1Eyebrow: "STEP 01 • 仮説（事前予測）",
+        s1Title: "昨日1日で何リットルの仮想水を消費したと思いますか？",
+        s1Desc: "データを見る前に、昨日1日の食事・飲料（ただの水は除く）に使われた水の総量を直感で予想してください。",
+        s2Eyebrow: "STEP 02 • 昨日の食事・飲料インベントリ",
+        s2Title: "昨日、実際に何をどれだけ飲食しましたか？",
+        slotLabel: "追加する食事区分:",
+        blindNote: "※予測のバイアスを防ぐため、計算ボタンを押すまで各項目の仮想水量は非表示になっています。",
+        trayEyebrow: "あなたの記録",
+        trayTitle: "昨日の飲食リスト",
+        btnCalc: "実際のウォーターフットプリントを計算する",
+        s3Eyebrow: "STEP 03 • 検証結果・クリティカルシンキング分析",
+        s3Title: "仮説 vs. サプライチェーンの現実",
+        statGuess: "あなたの事前予想",
+        statActual: "実際の仮想水量",
+        statRatio: "現実 / 予想 比",
+        benchTitle: "スケール比較（リットル / 日）",
+        benchDirect: "日本の家庭の直接水使用量（風呂・料理・洗濯など平均）",
+        benchYou: "あなたの昨日の食事の仮想水量",
+        benchJp: "日本人の1日あたり食事仮想水量の平均目安（環境省）",
+        catTitle: "カテゴリ別割合",
+        tableTitle: "項目別ランキング（消費量順）",
+        reflLabel: "考察メモ（LMS提出用コピーに含まれます）:",
+        reflPrompt: "なぜあなたの事前予想と計算結果にギャップが生まれましたか？最も驚いた食品は何ですか？また、なぜ日本ではこの大量の水が「見えない」のでしょうか？",
+        copyBtn: "LMS提出用レポートをクリップボードにコピー"
+      }
+    };
+
+    let currentLang = "en";
+    let activeCategory = "All";
+    let activeSlot = "Breakfast";
+    let searchQuery = "";
+    // cart key: `${slot}__${itemId}` -> quantity
+    let cart = {};
+    let hoveredCat = null;
+    let lastCalculatedTotal = 0;
+
+    const categories = ["All", ...Array.from(new Set(ITEMS.map(i => i.cat)))];
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById("lang-en").classList.toggle("active", lang === "en");
+      document.getElementById("lang-ja").classList.toggle("active", lang === "ja");
+      const t = I18N[lang];
+      document.getElementById("ui-badge").textContent = t.badge;
+      document.getElementById("ui-hero-title").textContent = t.heroTitle;
+      document.getElementById("ui-hero-sub").textContent = t.heroSub;
+      document.getElementById("ui-s1-eyebrow").textContent = t.s1Eyebrow;
+      document.getElementById("ui-s1-title").textContent = t.s1Title;
+      document.getElementById("ui-s1-desc").textContent = t.s1Desc;
+      document.getElementById("ui-s2-eyebrow").textContent = t.s2Eyebrow;
+      document.getElementById("ui-s2-title").textContent = t.s2Title;
+      document.getElementById("ui-slot-label").textContent = t.slotLabel;
+      document.getElementById("ui-blind-note").textContent = t.blindNote;
+      document.getElementById("ui-tray-eyebrow").textContent = t.trayEyebrow;
+      document.getElementById("ui-tray-title").textContent = t.trayTitle;
+      document.getElementById("ui-btn-calc").textContent = t.btnCalc;
+      document.getElementById("ui-s3-eyebrow").textContent = t.s3Eyebrow;
+      document.getElementById("ui-s3-title").textContent = t.s3Title;
+      document.getElementById("ui-stat-guess").textContent = t.statGuess;
+      document.getElementById("ui-stat-actual").textContent = t.statActual;
+      document.getElementById("ui-stat-ratio").textContent = t.statRatio;
+      document.getElementById("ui-bench-title").textContent = t.benchTitle;
+      document.getElementById("ui-bench-direct").textContent = t.benchDirect;
+      document.getElementById("ui-bench-you").textContent = t.benchYou;
+      document.getElementById("ui-bench-jp").textContent = t.benchJp;
+      document.getElementById("ui-cat-title").textContent = t.catTitle;
+      document.getElementById("ui-table-title").textContent = t.tableTitle;
+      document.getElementById("ui-refl-label").textContent = t.reflLabel;
+      document.getElementById("ui-refl-prompt").textContent = t.reflPrompt;
+      document.getElementById("copy-btn-text").textContent = t.copyBtn;
+
+      renderSlots();
+      renderMenu();
+      renderCart();
+      if (!document.getElementById("results-card").classList.contains("hidden")) {
+        calculateFootprint(false);
+      }
+    }
+
+    function renderSlots() {
+      const container = document.getElementById("slot-pills");
+      container.innerHTML = MEAL_SLOTS.map(s => `
+        <button type="button" class="slot-btn ${s.id === activeSlot ? 'active' : ''}" onclick="selectSlot('${s.id}')">
+          ${currentLang === 'ja' ? s.ja : s.en}
+        </button>
+      `).join("");
+    }
+
+    function selectSlot(slotId) {
+      activeSlot = slotId;
+      renderSlots();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-chips");
+      container.innerHTML = categories.map(cat => `
+        <button type="button" class="chip ${cat === activeCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ITEMS.filter(item => {
+        const matchCat = activeCategory === "All" || item.cat === activeCategory;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.jp.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById("item-counter-badge").textContent = `${filtered.length} items shown`;
+
+      const listEl = document.getElementById("menu-list");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:28px;text-align:center;color:var(--slate-500);font-size:13px;">No matching items found. Try another keyword.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-name">
+              <span>${currentLang === 'ja' ? item.jp : item.name}</span>
+              <span class="item-jp">${currentLang === 'ja' ? item.name : item.jp}</span>
+              <span class="prov-tag ${item.prov.includes('EST') ? 'est' : ''}">${item.prov}</span>
+            </div>
+            <div class="item-details">${item.serving}</div>
+          </div>
+          <button type="button" class="btn-add" onclick="addItem('${item.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            Add
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function addItem(itemId) {
+      const guessVal = parseFloat(document.getElementById("guess-input").value);
+      const warnEl = document.getElementById("guess-warning");
+      if (!guessVal || guessVal <= 0) {
+        warnEl.style.display = "block";
+        warnEl.textContent = currentLang === "ja"
+          ? "💡 ヒント: バイアスを防ぐため、先にSTEP 01で1日の予想リットル数を入力することをおすすめします。"
+          : "💡 Tip: Enter your Step 01 hypothesis first so your prediction remains unbiased!";
+      } else {
+        warnEl.style.display = "none";
+      }
+
+      const key = `${activeSlot}__${itemId}`;
+      cart[key] = (cart[key] || 0) + 1;
+      document.getElementById("calc-error").style.display = "none";
+      renderCart();
+    }
+
+    function changeQty(key, delta) {
+      cart[key] = (cart[key] || 0) + delta;
+      if (cart[key] <= 0) {
+        delete cart[key];
+      }
+      renderCart();
+    }
+
+    function removeKey(key) {
+      delete cart[key];
+      renderCart();
+    }
+
+    function clearAll() {
+      cart = {};
+      document.getElementById("results-card").classList.add("hidden");
+      renderCart();
+    }
+
+    function renderCart() {
+      const keys = Object.keys(cart);
+      const totalUnits = keys.reduce((acc, k) => acc + cart[k], 0);
+      document.getElementById("total-qty-pill").textContent = totalUnits;
+      document.getElementById("btn-clear-all").classList.toggle("hidden", keys.length === 0);
+
+      const listEl = document.getElementById("my-day-list");
+      if (keys.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:13.5px;font-weight:600;color:var(--slate-700);">
+              ${currentLang === 'ja' ? 'まだ項目が追加されていません' : 'Your daily log is empty'}
+            </div>
+            <div style="font-size:12px;color:var(--slate-500);margin-top:4px;">
+              ${currentLang === 'ja' ? '左のメニューから昨日飲食したものを追加してください（朝食・昼食・夕食・間食）' : 'Select a meal slot (Breakfast, Lunch, Dinner, Snacks) and add items from the left.'}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let html = "";
+      MEAL_SLOTS.forEach(slot => {
+        const slotKeys = keys.filter(k => k.startsWith(slot.id + "__"));
+        if (slotKeys.length === 0) return;
+
+        html += `<div class="slot-group-title"><span>${currentLang === 'ja' ? slot.ja : slot.en}</span><span>${slotKeys.length} items</span></div>`;
+        slotKeys.forEach(k => {
+          const itemId = k.split("__")[1];
+          const item = ITEMS.find(i => i.id === itemId);
+          if (!item) return;
+          const qty = cart[k];
+          html += `
+            <div class="my-day-item">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:600;color:var(--navy-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${currentLang === 'ja' ? item.jp : item.name}
+                </div>
+                <div style="font-size:11.5px;color:var(--slate-500);">${item.serving}</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="changeQty('${k}', -1)">-</button>
+                <span style="min-width:20px;text-align:center;font-size:12.5px;font-weight:700;">${qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${k}', 1)">+</button>
+                <button type="button" class="remove-btn" onclick="removeKey('${k}')">×</button>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    function calculateFootprint(shouldScroll = true) {
+      const keys = Object.keys(cart);
+      const errEl = document.getElementById("calc-error");
+
+      if (keys.length === 0) {
+        errEl.style.display = "block";
+        errEl.textContent = currentLang === "ja"
+          ? "少なくとも1つの食品または飲料をリストに追加してください。"
+          : "Please add at least one food or drink item to your day before calculating.";
+        return;
+      }
+      errEl.style.display = "none";
+
+      let totalLiters = 0;
+      let rows = [];
+      let catTotals = {};
+
+      keys.forEach(k => {
+        const [slotId, itemId] = k.split("__");
+        const item = ITEMS.find(i => i.id === itemId);
+        if (!item) return;
+        const qty = cart[k];
+        const sub = item.vw * qty;
+        totalLiters += sub;
+        catTotals[item.cat] = (catTotals[item.cat] || 0) + sub;
+
+        const slotObj = MEAL_SLOTS.find(s => s.id === slotId);
+        rows.push({
+          id: item.id,
+          name: currentLang === "ja" ? item.jp : item.name,
+          slot: currentLang === "ja" ? slotObj.ja : slotObj.en,
+          qty,
+          total: sub,
+          prov: item.prov,
+          cat: item.cat
+        });
+      });
+
+      rows.sort((a, b) => b.total - a.total);
+      lastCalculatedTotal = totalLiters;
+
+      // Update Top Stats
+      const guessVal = parseFloat(document.getElementById("guess-input").value);
+      document.getElementById("res-total").textContent = `${totalLiters.toLocaleString()} L`;
+      document.getElementById("res-bathtubs").textContent = currentLang === "ja"
+        ? `≈ お風呂 ${(totalLiters / 200).toFixed(1)} 杯分 (1杯200L)`
+        : `≈ ${(totalLiters / 200).toFixed(1)} bathtubs (200L each)`;
+      document.getElementById("res-bottles").textContent = currentLang === "ja"
+        ? `≈ 500mlペットボトル ${Math.round(totalLiters * 2).toLocaleString()} 本分`
+        : `≈ ${Math.round(totalLiters * 2).toLocaleString()} PET bottles (500ml)`;
+
+      const ratioBox = document.getElementById("ratio-box");
+      if (guessVal && guessVal > 0) {
+        const ratio = totalLiters / guessVal;
+        const diff = totalLiters - guessVal;
+        document.getElementById("res-guess").textContent = `${guessVal.toLocaleString()} L`;
+        document.getElementById("res-ratio").textContent = `${ratio.toFixed(1)}×`;
+
+        let msg = "";
+        if (currentLang === "ja") {
+          if (ratio >= 2.5) {
+            msg = `あなたの実際の仮想水量は、事前予想の <strong>${ratio.toFixed(1)}倍</strong>（+${diff.toLocaleString()} L）でした。私たちが普段意識するのは「蛇口から出る直接の水」だけですが、食料生産（特に飼料穀物の灌漑）には膨大な「見えない水」が消費されています。`;
+          } else if (ratio >= 1.2) {
+            msg = `実際の消費量は予想より <strong>${diff.toLocaleString()} L</strong> 多く、予想の <strong>${ratio.toFixed(1)}倍</strong> でした。サプライチェーンの上流にある農業用水の大きさが分かります。`;
+          } else if (ratio <= 0.7) {
+            msg = `あなたの予想（${guessVal.toLocaleString()} L）は実際の消費量よりも高めでした。環境負荷に対する高い意識を持っています。`;
+          } else {
+            msg = `驚異的な精度です！あなたの直感（${guessVal.toLocaleString()} L）は、実際の計算値（${totalLiters.toLocaleString()} L）に非常に近いです。`;
+          }
+        } else {
+          if (ratio >= 2.5) {
+            msg = `Reality is <strong>${ratio.toFixed(1)}× higher</strong> (+${diff.toLocaleString()} L) than your hypothesis! Because we only see tap water at home, our mental models systematically underestimate agricultural irrigation and livestock feed water.`;
+          } else if (ratio >= 1.2) {
+            msg = `Your actual footprint exceeded your guess by <strong>+${diff.toLocaleString()} L</strong> (<strong>${ratio.toFixed(1)}×</strong> your estimate). Supply-chain water quickly compounds across meals.`;
+          } else if (ratio <= 0.7) {
+            msg = `You overestimated your footprint (${ratio.toFixed(1)}× actual). Your plant-forward or low-beef choices kept your virtual water comparatively low!`;
+          } else {
+            msg = `Remarkable calibration! Your hypothesis (${guessVal.toLocaleString()} L) was right in line with your calculated footprint (${totalLiters.toLocaleString()} L).`;
+          }
+        }
+        ratioBox.innerHTML = msg;
+      } else {
+        document.getElementById("res-guess").textContent = currentLang === "ja" ? "未入力" : "None";
+        document.getElementById("res-ratio").textContent = "N/A";
+        ratioBox.innerHTML = currentLang === "ja"
+          ? "STEP 01で事前予想を入力すると、直感と現実の倍率ギャップがここに表示されます。"
+          : "Enter a hypothesis in Step 01 above to calculate your Actual / Guess perception ratio.";
+      }
+
+      // Update Benchmark Bars
+      const maxScale = Math.max(3200, totalLiters);
+      document.getElementById("bench-you-val").textContent = `${totalLiters.toLocaleString()} L`;
+      document.getElementById("bar-direct").style.width = `${Math.max(4, (214 / maxScale) * 100)}%`;
+      document.getElementById("bar-you").style.width = `${Math.min(100, (totalLiters / maxScale) * 100)}%`;
+      document.getElementById("bar-jp").style.width = `${Math.min(100, (3000 / maxScale) * 100)}%`;
+
+      // Render Donut & Category Legend
+      const sortedCats = Object.entries(catTotals)
+        .map(([cat, total]) => ({cat, total}))
+        .sort((a, b) => b.total - a.total);
+      renderDonut(sortedCats, totalLiters);
+
+      // Render Breakdown Table
+      const tbody = document.getElementById("breakdown-tbody");
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:600;">${r.name}</td>
+          <td style="color:var(--slate-500);font-size:11.5px;">${r.slot}</td>
+          <td>${r.qty}</td>
+          <td style="font-weight:700;color:var(--blue-700);">${r.total.toLocaleString()} L</td>
+          <td><span class="prov-tag ${r.prov.includes('EST') ? 'est' : ''}">${r.prov}</span></td>
+        </tr>
+      `).join("");
+
+      // Render Counterfactual Swap Simulator
+      const topItem = rows[0];
+      const swapEl = document.getElementById("swap-insight");
+      if (topItem && (topItem.id === "gyudon" || topItem.id === "yakiniku" || topItem.id === "hamburg")) {
+        const saved = topItem.total - (240 * topItem.qty);
+        swapEl.innerHTML = currentLang === "ja"
+          ? `<strong>🔄 もしものシミュレーション (What-If):</strong> 最大要因である「${topItem.name} (${topItem.total.toLocaleString()} L)」を「焼き鮭定食・おにぎり等」に置き換えると、1日で約 <strong>${saved.toLocaleString()} L</strong>（お風呂 ${(saved/200).toFixed(1)} 杯分）の仮想水を削減できます。`
+          : `<strong>🔄 Critical Thinking Trade-Off Simulator:</strong> Your #1 water driver was <strong>${topItem.name} (${topItem.total.toLocaleString()} L)</strong>. Swapping this beef-heavy dish for Grilled Salmon or Oyakodon would save roughly <strong>${saved.toLocaleString()} L</strong> (${(saved/200).toFixed(1)} bathtubs) in a single meal.`;
+      } else if (topItem) {
+        swapEl.innerHTML = currentLang === "ja"
+          ? `<strong>🔍 最大の影響要因:</strong> 昨日の食事で最も仮想水を消費したのは <strong>${topItem.name} (${topItem.total.toLocaleString()} L)</strong> で、全体の <strong>${Math.round((topItem.total/totalLiters)*100)}%</strong> を占めています。`
+          : `<strong>🔍 Primary Driver Analysis:</strong> Your single largest footprint contributor was <strong>${topItem.name} (${topItem.total.toLocaleString()} L)</strong>, accounting for <strong>${Math.round((topItem.total/totalLiters)*100)}%</strong> of your entire day's virtual water.`;
+      }
+
+      const resCard = document.getElementById("results-card");
+      resCard.classList.remove("hidden");
+      if (shouldScroll) {
+        setTimeout(() => resCard.scrollIntoView({behavior: "smooth", block: "start"}), 60);
+      }
+    }
+
+    function renderDonut(sortedCats, totalLiters) {
+      const svg = document.getElementById("donut-svg");
+      const circumference = 2 * Math.PI * 38;
+      let offset = 0;
+
+      let circlesHtml = `<circle cx="50" cy="50" r="38" fill="transparent" stroke="#F2F4F7" stroke-width="14"></circle>`;
+      sortedCats.forEach(({cat, total}) => {
+        const dash = (total / totalLiters) * circumference;
+        const rot = -90 + (offset / circumference) * 360;
+        offset += dash;
+        const color = CAT_COLORS[cat] || "#98A2B3";
+        circlesHtml += `
+          <circle cx="50" cy="50" r="38" fill="transparent"
+            stroke="${color}" stroke-width="14"
+            stroke-dasharray="${dash} ${circumference - dash}"
+            transform="rotate(${rot} 50 50)">
+          </circle>
+        `;
+      });
+
+      const centerLabel = totalLiters >= 1000 ? `${(totalLiters / 1000).toFixed(1)}k L` : `${totalLiters} L`;
+      circlesHtml += `
+        <text x="50" y="47" text-anchor="middle" dominant-baseline="middle" fill="#0A2540" style="font-size:11px;font-weight:800;">${centerLabel}</text>
+        <text x="50" y="57" text-anchor="middle" dominant-baseline="middle" fill="#667085" style="font-size:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">TOTAL VW</text>
+      `;
+      svg.innerHTML = circlesHtml;
+
+      const legendEl = document.getElementById("donut-legend");
+      legendEl.innerHTML = sortedCats.map(({cat, total}) => {
+        const pct = Math.round((total / totalLiters) * 100);
+        const color = CAT_COLORS[cat] || "#98A2B3";
+        return `
+          <div class="legend-item">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>
+              <span style="font-weight:600;color:var(--navy-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat.replace(" ⚑","")}</span>
+            </div>
+            <div style="font-weight:700;color:var(--slate-700);flex-shrink:0;">
+              ${pct}% <span style="font-weight:500;color:var(--slate-500);">(${total.toLocaleString()}L)</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyReport() {
+      const guessVal = document.getElementById("guess-input").value;
+      const total = lastCalculatedTotal;
+      const ratio = guessVal && parseFloat(guessVal) > 0 ? (total / parseFloat(guessVal)).toFixed(1) + "x" : "N/A";
+      const reflection = document.getElementById("reflection-input").value.trim() || "(No reflection entered)";
+
+      let lines = [
+        "=== AquaTrace EDU: Critical Thinking Assessment ===",
+        `Hypothesis (Guess): ${guessVal ? guessVal + " L" : "Not provided"}`,
+        `Calculated Virtual Water: ${total.toLocaleString()} L`,
+        `Actual / Guess Ratio: ${ratio}`,
+        `Equivalents: ${(total / 200).toFixed(1)} Bathtubs (200L) | ${Math.round(total * 2).toLocaleString()} PET Bottles (500ml)`,
+        "",
+        "--- Consumed Items (by Meal) ---"
+      ];
+
+      MEAL_SLOTS.forEach(slot => {
+        const slotKeys = Object.keys(cart).filter(k => k.startsWith(slot.id + "__"));
+        if (slotKeys.length > 0) {
+          lines.push(`[${slot.en}]`);
+          slotKeys.forEach(k => {
+            const itemId = k.split("__")[1];
+            const item = ITEMS.find(i => i.id === itemId);
+            const qty = cart[k];
+            lines.push(`  • ${item.name} (${item.jp}) x${qty}: ${(item.vw * qty).toLocaleString()} L [${item.prov}]`);
+          });
+        }
+      });
+
+      lines.push("");
+      lines.push("--- Critical Thinking Reflection ---");
+      lines.push(reflection);
+
+      const text = lines.join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        const btnText = document.getElementById("copy-btn-text");
+        const orig = btnText.textContent;
+        btnText.textContent = "✓ Copied to Clipboard for LMS!";
+        setTimeout(() => { btnText.textContent = orig; }, 2200);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+    document.getElementById("guess-input").addEventListener("input", () => {
+      document.getElementById("guess-warning").style.display = "none";
+    });
+
+    // Initialize UI
+    renderSlots();
+    renderCategories();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
