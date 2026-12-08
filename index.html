@@ -1089,7 +1089,7 @@
           <!-- Critical Thinking Reflection Input -->
           <div class="reflection-box">
             <label for="reflection-input" style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);" id="ui-refl-label">
-              Critical Thinking Reflection (Included in LMS Copy):
+              Critical Thinking Reflection (Sent with your result):
             </label>
             <p style="font-size:11.5px;color:var(--slate-600);margin-top:3px;" id="ui-refl-prompt">
               Why was your first guess different from the result? Which food or meal surprised you the most? Why can't shoppers in Japan see this water?
@@ -1120,9 +1120,6 @@
             <p style="font-size:12px;font-weight:700;margin-top:4px;display:none;" id="send-status"></p>
           </div>
 
-          <button type="button" class="btn-copy" onclick="copyReport()">
-            <span id="copy-btn-text">Copy Complete Report for LMS Submission</span>
-          </button>
         </section>
       </div>
     </div>
@@ -1269,9 +1266,8 @@
         benchJp: "Japan Daily Dietary Virtual Water Average (MoE)",
         catTitle: "Category Share",
         tableTitle: "Water Used by Each Food (Highest First)",
-        reflLabel: "Critical Thinking Reflection (Included in LMS Copy):",
+        reflLabel: "Critical Thinking Reflection (Sent with your result):",
         reflPrompt: "Why was your first guess different from the result? Which food or meal surprised you the most? Why can't shoppers in Japan see this water?",
-        copyBtn: "Copy Complete Report for LMS Submission",
         gapQ: "Gapminder quiz — what did you answer?",
         courseLabel: "Your class",
         coursePh: "e.g. Mon 2",
@@ -1280,10 +1276,10 @@
         sending: "Sending…",
         sendOk: "✓ Sent — thank you!",
         sendThanks: "Thank you! Your result is in the class sheet.",
-        sendFail: "Could not send — check your connection, or copy the report above instead.",
+        sendFail: "Could not send — check your connection and try again.",
         sendAlready: "Already sent from this device — thank you!",
         sendNeedCalc: "Calculate your footprint first (Reveal My Water Footprint above).",
-        sendNotReady: "The class sheet is not set up yet — please copy the report above instead."
+        sendNotReady: "The class sheet is not set up yet — please try again later."
 
       },
       ja: {
@@ -1311,9 +1307,8 @@
         benchJp: "日本人の1日あたり食事仮想水量の平均目安（環境省）",
         catTitle: "カテゴリ別割合",
         tableTitle: "食品ごとの使用水量（多い順）",
-        reflLabel: "考察メモ（LMS提出用コピーに含まれます）:",
+        reflLabel: "考察メモ（結果と一緒に送られます）:",
         reflPrompt: "なぜあなたの予想と計算結果にギャップが生まれましたか？最も驚いた食品は何ですか？また、なぜ日本ではこの大量の水が「見えない」のでしょうか？",
-        copyBtn: "LMS提出用レポートをクリップボードにコピー",
         gapQ: "ギャップマインダークイズ — あなたの答えは？",
         courseLabel: "クラス",
         coursePh: "例：月2",
@@ -1322,10 +1317,10 @@
         sending: "送信中…",
         sendOk: "✓ 送信しました。ありがとうございます！",
         sendThanks: "ありがとうございます！結果がクラスシートに記録されました。",
-        sendFail: "送信できませんでした。接続を確認するか、上のレポートをコピーしてください。",
+        sendFail: "送信できませんでした。接続を確認して、もう一度お試しください。",
         sendAlready: "この端末からは送信済みです。ありがとうございます！",
         sendNeedCalc: "まずフットプリントを計算してください（上のボタン）。",
-        sendNotReady: "クラスシートはまだ準備中です。上のレポートをコピーしてください。"
+        sendNotReady: "クラスシートはまだ準備中です。後でもう一度お試しください。"
 
       }
     };
@@ -1372,7 +1367,6 @@
       document.getElementById("ui-table-title").textContent = t.tableTitle;
       document.getElementById("ui-refl-label").textContent = t.reflLabel;
       document.getElementById("ui-refl-prompt").textContent = t.reflPrompt;
-      document.getElementById("copy-btn-text").textContent = t.copyBtn;
       document.getElementById("ui-gap-q").textContent = t.gapQ;
       document.getElementById("ui-course-label").textContent = t.courseLabel;
       document.getElementById("course-input").placeholder = t.coursePh;
@@ -1776,48 +1770,6 @@
         document.getElementById('send-btn-text').textContent = t.sendBtn;
         show(t.sendFail, false);
       }
-    }
-
-    function copyReport() {
-      const guessVal = document.getElementById("guess-input").value;
-      const total = lastCalculatedTotal;
-      const ratio = guessVal && parseFloat(guessVal) > 0 ? (total / parseFloat(guessVal)).toFixed(1) + "x" : "N/A";
-      const reflection = document.getElementById("reflection-input").value.trim() || "(No reflection entered)";
-
-      let lines = [
-        "=== AquaTrace EDU: Check Your Results ===",
-        `Guess (Hypothesis): ${guessVal ? guessVal + " L" : "Not provided"}`,
-        `Calculated Virtual Water: ${total.toLocaleString()} L`,
-        `Estimated / Guess Ratio: ${ratio}`,
-        `Equivalents: ${(total / 200).toFixed(1)} Bathtubs (200L) | ${Math.round(total * 2).toLocaleString()} PET Bottles (500ml)`,
-        "",
-        "--- Consumed Items (by Meal) ---"
-      ];
-
-      MEAL_SLOTS.forEach(slot => {
-        const slotKeys = Object.keys(cart).filter(k => k.startsWith(slot.id + "__"));
-        if (slotKeys.length > 0) {
-          lines.push(`[${slot.en}]`);
-          slotKeys.forEach(k => {
-            const itemId = k.split("__")[1];
-            const item = ITEMS.find(i => i.id === itemId);
-            const qty = cart[k];
-            lines.push(`  • ${item.name} (${item.jp}) x${qty}: ${(item.vw * qty).toLocaleString()} L [${item.prov}]`);
-          });
-        }
-      });
-
-      lines.push("");
-      lines.push("--- Critical Thinking Reflection ---");
-      lines.push(reflection);
-
-      const text = lines.join("\n");
-      navigator.clipboard.writeText(text).then(() => {
-        const btnText = document.getElementById("copy-btn-text");
-        const orig = btnText.textContent;
-        btnText.textContent = "✓ Copied to Clipboard for LMS!";
-        setTimeout(() => { btnText.textContent = orig; }, 2200);
-      });
     }
 
     // Event Listeners
