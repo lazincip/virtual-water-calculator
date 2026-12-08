@@ -810,6 +810,9 @@
       border-color: var(--blue-700);
     }
 
+    .share-box { margin-top: 14px; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
+    .gap-btn { flex: 1; padding: 8px 4px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-weight: 700; font-size: 13px; color: var(--navy-900); cursor: pointer; }
+    .gap-btn.active { background: var(--navy-900); color: #ffffff; border-color: var(--navy-900); }
     .btn-copy {
       margin-top: 14px;
       width: 100%;
@@ -1094,6 +1097,29 @@
             <textarea id="reflection-input" class="reflection-textarea" placeholder="Write 2–3 sentences analyzing your mental model vs. supply-chain reality..."></textarea>
           </div>
 
+          <!-- Anonymous pilot results share -->
+          <div class="share-box" id="ui-share-box">
+            <div style="font-size:12px;font-weight:700;color:var(--navy-900);" id="ui-gap-q">
+              Gapminder quiz — what did you answer?
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button type="button" class="gap-btn" onclick="setGapminder('A', this)">A · 50%</button>
+              <button type="button" class="gap-btn" onclick="setGapminder('B', this)">B · 70%</button>
+              <button type="button" class="gap-btn" onclick="setGapminder('C', this)">C · 90%</button>
+            </div>
+            <label for="course-input" style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-top:10px;" id="ui-course-label">
+              Your class
+            </label>
+            <input id="course-input" class="text-input" type="text" placeholder="e.g. Mon 2">
+            <button type="button" class="btn-copy" id="send-btn" onclick="sendResult()" style="margin-top:10px;">
+              <span id="send-btn-text">Send my result to the class sheet (anonymous)</span>
+            </button>
+            <p style="font-size:11.5px;color:var(--slate-600);margin-top:6px;" id="ui-share-note">
+              Anonymous — no name is sent. Your guess, total, top foods and reflection go to a shared sheet your teachers can see, for research on water use and SDG 6.
+            </p>
+            <p style="font-size:12px;font-weight:700;margin-top:4px;display:none;" id="send-status"></p>
+          </div>
+
           <button type="button" class="btn-copy" onclick="copyReport()">
             <span id="copy-btn-text">Copy Complete Report for LMS Submission</span>
           </button>
@@ -1245,7 +1271,20 @@
         tableTitle: "Water Used by Each Food (Highest First)",
         reflLabel: "Critical Thinking Reflection (Included in LMS Copy):",
         reflPrompt: "Why was your first guess different from the result? Which food or meal surprised you the most? Why can't shoppers in Japan see this water?",
-        copyBtn: "Copy Complete Report for LMS Submission"
+        copyBtn: "Copy Complete Report for LMS Submission",
+        gapQ: "Gapminder quiz — what did you answer?",
+        courseLabel: "Your class",
+        coursePh: "e.g. Mon 2",
+        sendBtn: "Send my result to the class sheet (anonymous)",
+        sendNote: "Anonymous — no name is sent. Your guess, total, top foods and reflection go to a shared sheet your teachers can see, for research on water use and SDG 6.",
+        sending: "Sending…",
+        sendOk: "✓ Sent — thank you!",
+        sendThanks: "Thank you! Your result is in the class sheet.",
+        sendFail: "Could not send — check your connection, or copy the report above instead.",
+        sendAlready: "Already sent from this device — thank you!",
+        sendNeedCalc: "Calculate your footprint first (Reveal My Water Footprint above).",
+        sendNotReady: "The class sheet is not set up yet — please copy the report above instead."
+
       },
       ja: {
         badge: "山形大学 • クリティカルシンキング演習",
@@ -1274,7 +1313,20 @@
         tableTitle: "食品ごとの使用水量（多い順）",
         reflLabel: "考察メモ（LMS提出用コピーに含まれます）:",
         reflPrompt: "なぜあなたの予想と計算結果にギャップが生まれましたか？最も驚いた食品は何ですか？また、なぜ日本ではこの大量の水が「見えない」のでしょうか？",
-        copyBtn: "LMS提出用レポートをクリップボードにコピー"
+        copyBtn: "LMS提出用レポートをクリップボードにコピー",
+        gapQ: "ギャップマインダークイズ — あなたの答えは？",
+        courseLabel: "クラス",
+        coursePh: "例：月2",
+        sendBtn: "結果をクラスシートに送る（匿名）",
+        sendNote: "匿名です。名前は送られません。あなたの予想・合計・上位の食品・考察は、先生が見られる共有シートに送られ、水の使用量とSDG 6の研究に使われます。",
+        sending: "送信中…",
+        sendOk: "✓ 送信しました。ありがとうございます！",
+        sendThanks: "ありがとうございます！結果がクラスシートに記録されました。",
+        sendFail: "送信できませんでした。接続を確認するか、上のレポートをコピーしてください。",
+        sendAlready: "この端末からは送信済みです。ありがとうございます！",
+        sendNeedCalc: "まずフットプリントを計算してください（上のボタン）。",
+        sendNotReady: "クラスシートはまだ準備中です。上のレポートをコピーしてください。"
+
       }
     };
 
@@ -1321,6 +1373,11 @@
       document.getElementById("ui-refl-label").textContent = t.reflLabel;
       document.getElementById("ui-refl-prompt").textContent = t.reflPrompt;
       document.getElementById("copy-btn-text").textContent = t.copyBtn;
+      document.getElementById("ui-gap-q").textContent = t.gapQ;
+      document.getElementById("ui-course-label").textContent = t.courseLabel;
+      document.getElementById("course-input").placeholder = t.coursePh;
+      if (!document.getElementById("send-btn").disabled) document.getElementById("send-btn-text").textContent = t.sendBtn;
+      document.getElementById("ui-share-note").textContent = t.sendNote;
 
       renderSlots();
       renderMenu();
@@ -1664,6 +1721,61 @@
           </div>
         `;
       }).join("");
+    }
+
+    // Pilot results sheet: filled with the Apps Script web app URL after deploy.
+    // While empty, the send button reports "not set up yet" and nothing is sent.
+    const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbywKitEhZoyJy14J7gMAlZkOvO-otuWqHDo7KPOTma0y0T54wpNGg4luqbiIto_9qiwfA/exec";
+    let gapminderAnswer = "";
+
+    function setGapminder(v, btn) {
+      gapminderAnswer = v;
+      document.querySelectorAll('.gap-btn').forEach(b => b.classList.toggle('active', b === btn));
+    }
+
+    function topItems() {
+      return Object.keys(cart).map(k => {
+        const item = ITEMS.find(i => i.id === k.split('__')[1]);
+        return { name: item.name, liters: item.vw * cart[k] };
+      }).sort((a, b) => b.liters - a.liters).slice(0, 3);
+    }
+
+    async function sendResult() {
+      const t = I18N[currentLang];
+      const status = document.getElementById('send-status');
+      const btn = document.getElementById('send-btn');
+      const show = (msg, ok) => { status.style.display = 'block'; status.style.color = ok ? '#15803d' : '#b91c1c'; status.textContent = msg; };
+      if (!SHEET_ENDPOINT) { show(t.sendNotReady, false); return; }
+      if (!lastCalculatedTotal || lastCalculatedTotal <= 0) { show(t.sendNeedCalc, false); return; }
+      if (localStorage.getItem('aquatrace_sent')) { show(t.sendAlready, true); return; }
+      const guessVal = document.getElementById('guess-input').value;
+      const ratio = guessVal && parseFloat(guessVal) > 0 ? (lastCalculatedTotal / parseFloat(guessVal)).toFixed(1) + 'x' : 'N/A';
+      const payload = {
+        course: document.getElementById('course-input').value.trim(),
+        lang: currentLang,
+        gapminder: gapminderAnswer,
+        guess: guessVal ? parseFloat(guessVal) : null,
+        total: lastCalculatedTotal,
+        ratio: ratio,
+        bathtubs: (lastCalculatedTotal / 200).toFixed(1),
+        top: topItems(),
+        reflection: document.getElementById('reflection-input').value.trim()
+      };
+      btn.disabled = true;
+      document.getElementById('send-btn-text').textContent = t.sending;
+      try {
+        const res = await fetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data && data.ok) {
+          localStorage.setItem('aquatrace_sent', new Date().toISOString().slice(0, 10));
+          document.getElementById('send-btn-text').textContent = t.sendOk;
+          show(t.sendThanks, true);
+        } else { throw new Error((data && data.error) || 'server'); }
+      } catch (e) {
+        btn.disabled = false;
+        document.getElementById('send-btn-text').textContent = t.sendBtn;
+        show(t.sendFail, false);
+      }
     }
 
     function copyReport() {
