@@ -1757,18 +1757,30 @@
       };
       btn.disabled = true;
       document.getElementById('send-btn-text').textContent = t.sending;
-      try {
-        const res = await fetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
-        const data = await res.json();
-        if (data && data.ok) {
-          localStorage.setItem('aquatrace_sent', new Date().toISOString().slice(0, 10));
-          document.getElementById('send-btn-text').textContent = t.sendOk;
-          show(t.sendThanks, true);
-        } else { throw new Error((data && data.error) || 'server'); }
-      } catch (e) {
-        btn.disabled = false;
-        document.getElementById('send-btn-text').textContent = t.sendBtn;
-        show(t.sendFail, false);
+      // Auto-retry: the Apps Script receiver caps at 30 simultaneous
+      // executions per account, so a burst of sends can fail even though
+      // nothing is wrong. Retry twice (after 3s, then 6s) before giving up.
+      const delays = [3000, 6000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (data && data.ok) {
+            localStorage.setItem('aquatrace_sent', new Date().toISOString().slice(0, 10));
+            document.getElementById('send-btn-text').textContent = t.sendOk;
+            show(t.sendThanks, true);
+            return;
+          }
+          throw new Error((data && data.error) || 'server');
+        } catch (e) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            btn.disabled = false;
+            document.getElementById('send-btn-text').textContent = t.sendBtn;
+            show(t.sendFail, false);
+          }
+        }
       }
     }
 
