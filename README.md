@@ -58,12 +58,14 @@ Institute of Arts and Sciences, Yamagata University （山形大学 基盤教育
 ## How to cite
 
 Please cite this software using the metadata in [CITATION.cff](CITATION.cff)
-(GitHub's "Cite this repository" button uses it directly). A Zenodo DOI for
-the v1.0.0 release will be added here when minted.
+(GitHub's "Cite this repository" button uses it directly).
 
 > Echenique-Diaz, L. M., Peppard, J., & Jennings, B. (2026). *AquaTrace EDU —
 > Virtual Water Calculator* (Version 1.0.0) [Software]. Institute of Arts
-> and Sciences, Yamagata University.
+> and Sciences, Yamagata University. https://doi.org/10.5281/zenodo.25263854
+
+The concept DOI, which always resolves to the latest version, is
+[10.5281/zenodo.25263853](https://doi.org/10.5281/zenodo.25263853).
 > https://lazincip.github.io/virtual-water-calculator/
 
 ## Data and privacy

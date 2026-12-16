@@ -21,7 +21,7 @@ authors:
     affiliation: "Institute of Arts and Sciences, Yamagata University"
 version: "1.0.0"
 date-released: "2026-12-16"
-# doi: add the Zenodo version DOI after the release mints it.
+doi: "10.5281/zenodo.25263854"
 url: "https://lazincip.github.io/virtual-water-calculator/"
 repository-code: "https://github.com/lazincip/virtual-water-calculator"
 license: "Apache-2.0"
