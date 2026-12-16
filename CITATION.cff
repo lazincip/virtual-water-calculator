@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AquaTrace EDU — Virtual Water Calculator"
+abstract: >-
+  A bilingual (English/Japanese) critical-thinking lab that estimates the
+  virtual water behind a day of food and drink through a three-step learning
+  sequence: hypothesis (guess first), blind inventory of 81 method-tagged
+  items, then assessment and reflection. Companion tool to Unit 6, "Water
+  and the Future" (pp. 51-58), of Balanced English II (SielpA Books),
+  Yamagata University.
+type: software
+authors:
+  - family-names: "Echenique-Diaz"
+    given-names: "Lazaro M."
+    affiliation: "Institute of Arts and Sciences, Yamagata University"
+  - family-names: "Peppard"
+    given-names: "Jason"
+    affiliation: "Institute of Arts and Sciences, Yamagata University"
+  - family-names: "Jennings"
+    given-names: "Bryan"
+    affiliation: "Institute of Arts and Sciences, Yamagata University"
+version: "1.0.0"
+date-released: "2026-12-16"
+# doi: add the Zenodo version DOI after the release mints it.
+url: "https://lazincip.github.io/virtual-water-calculator/"
+repository-code: "https://github.com/lazincip/virtual-water-calculator"
+license: "Apache-2.0"
+keywords:
+  - virtual water
+  - water footprint
+  - critical thinking
+  - SDG 6
+  - environmental education
+  - English education
+  - Yamagata University

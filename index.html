@@ -1107,6 +1107,9 @@
               <button type="button" class="gap-btn" onclick="setGapminder('B', this)">B · 70%</button>
               <button type="button" class="gap-btn" onclick="setGapminder('C', this)">C · 90%</button>
             </div>
+            <p style="font-size:11.5px;margin-top:6px;">
+              <a id="ui-gap-link" href="https://upgrader.gapminder.org/q/6/" target="_blank" rel="noopener" style="color:var(--blue-500);font-weight:600;text-decoration:none;">Check the answer on Gapminder ↗</a>
+            </p>
             <button type="button" class="btn-copy" id="send-btn" onclick="sendResult()" style="margin-top:10px;">
               <span id="send-btn-text">Send my result to the class sheet (anonymous)</span>
             </button>
@@ -1120,6 +1123,13 @@
       </div>
     </div>
   </main>
+
+  <footer style="max-width:1180px;margin:0 auto;padding:4px 20px 32px;text-align:center;">
+    <p id="ui-footer" style="font-size:12px;color:var(--slate-600);line-height:1.7;margin:0;">
+      AquaTrace EDU — Virtual Water Calculator · Lazaro M. Echenique-Diaz, Jason Peppard, Bryan Jennings<br>
+      Institute of Arts and Sciences, Yamagata University · Supplement to <i>Balanced English II</i>, Unit 6: Water and the Future
+    </p>
+  </footer>
 
   <script>
     const ITEMS = [
@@ -1265,6 +1275,7 @@
         reflLabel: "Critical Thinking Reflection (Sent with your result):",
         reflPrompt: "Why was your first guess different from the result? Which food or meal surprised you the most? Why can't shoppers in Japan see this water?",
         gapQ: "Gapminder quiz — what did you answer?",
+        gapLink: "Check the answer on Gapminder ↗",
         sendBtn: "Send my result to the class sheet (anonymous)",
         sendNote: "Anonymous — no name is sent. Your guess, total, top foods and reflection go to a shared sheet your teachers can see, for research on water use and SDG 6.",
         sending: "Sending…",
@@ -1273,7 +1284,8 @@
         sendFail: "Could not send — check your connection and try again.",
         sendAlready: "Already sent from this device — thank you!",
         sendNeedCalc: "Calculate your footprint first (Reveal My Water Footprint above).",
-        sendNotReady: "The class sheet is not set up yet — please try again later."
+        sendNotReady: "The class sheet is not set up yet — please try again later.",
+        footer: "AquaTrace EDU — Virtual Water Calculator · Lazaro M. Echenique-Diaz, Jason Peppard, Bryan Jennings<br>Institute of Arts and Sciences, Yamagata University · Supplement to <i>Balanced English II</i>, Unit 6: Water and the Future"
 
       },
       ja: {
@@ -1304,6 +1316,7 @@
         reflLabel: "考察メモ（結果と一緒に送られます）:",
         reflPrompt: "なぜあなたの予想と計算結果にギャップが生まれましたか？最も驚いた食品は何ですか？また、なぜ日本ではこの大量の水が「見えない」のでしょうか？",
         gapQ: "ギャップマインダークイズ — あなたの答えは？",
+        gapLink: "答えをGapminderで確認 ↗",
         sendBtn: "結果をクラスシートに送る（匿名）",
         sendNote: "匿名です。名前は送られません。あなたの予想・合計・上位の食品・考察は、先生が見られる共有シートに送られ、水の使用量とSDG 6の研究に使われます。",
         sending: "送信中…",
@@ -1312,7 +1325,8 @@
         sendFail: "送信できませんでした。接続を確認して、もう一度お試しください。",
         sendAlready: "この端末からは送信済みです。ありがとうございます！",
         sendNeedCalc: "まずフットプリントを計算してください（上のボタン）。",
-        sendNotReady: "クラスシートはまだ準備中です。後でもう一度お試しください。"
+        sendNotReady: "クラスシートはまだ準備中です。後でもう一度お試しください。",
+        footer: "AquaTrace EDU — バーチャルウォーター（仮想水）計算機 · Lazaro M. Echenique-Diaz, Jason Peppard, Bryan Jennings<br>山形大学 基盤教育院 · 『Balanced English II』Unit 6: Water and the Future 補助教材"
 
       }
     };
@@ -1360,8 +1374,10 @@
       document.getElementById("ui-refl-label").textContent = t.reflLabel;
       document.getElementById("ui-refl-prompt").textContent = t.reflPrompt;
       document.getElementById("ui-gap-q").textContent = t.gapQ;
+      document.getElementById("ui-gap-link").textContent = t.gapLink;
       if (!document.getElementById("send-btn").disabled) document.getElementById("send-btn-text").textContent = t.sendBtn;
       document.getElementById("ui-share-note").textContent = t.sendNote;
+      document.getElementById("ui-footer").innerHTML = t.footer;
 
       renderSlots();
       renderMenu();
@@ -1709,6 +1725,8 @@
 
     // Pilot results sheet: filled with the Apps Script web app URL after deploy.
     // While empty, the send button reports "not set up yet" and nothing is sent.
+    // Forks / self-hosters: replace this with your own Apps Script endpoint,
+    // or set it to "" to disable sending entirely.
     const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbywKitEhZoyJy14J7gMAlZkOvO-otuWqHDo7KPOTma0y0T54wpNGg4luqbiIto_9qiwfA/exec";
     let gapminderAnswer = "";
 
