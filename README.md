@@ -92,11 +92,6 @@ Unit 6 "Water and the Future"（pp. 51–58）の補助教材として開発さ�
 **ライブ版:** https://lazincip.github.io/virtual-water-calculator/
 （登録・ダウンロード不要。スマートフォン、タブレット、PCのブラウザで動作します。）
 
-## Acknowledgments
-
-Developed with the *Balanced English* textbook team — Douglas Gloag, Lan Wu,
-and Eamon Watters — whose unit design this tool serves.
-
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE). Teachers everywhere: use it,
