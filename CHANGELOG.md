@@ -4,6 +4,13 @@ All notable changes to the AquaTrace EDU Virtual Water Calculator.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The Gapminder quiz (textbook p. 53) now sits before the Step 01 guess,
+  mirroring the textbook flow; the question is stated in the app (EN/JA)
+  and the answer link remains at the end, after the reflection.
+
 ## [1.0.0] — 2026-12-16
 
 First citable release. The calculator becomes a documented, citable

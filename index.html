@@ -899,6 +899,19 @@
     <div class="workspace-grid">
       <!-- LEFT COLUMN: HYPOTHESIS & INVENTORY -->
       <div class="col-stack">
+        <!-- GAPMINDER QUIZ (textbook p.53, before the guess) -->
+        <section class="card">
+          <div class="eyebrow" id="ui-gap-eyebrow">BEFORE YOU GUESS • GAPMINDER QUIZ</div>
+          <p class="card-desc" id="ui-gap-q" style="margin-top:6px;">
+            In Gapminder's 2020 SDG quiz, approximately what percentage of people worldwide had access to basic drinking water within a 30-minute round trip?
+          </p>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="gap-btn" onclick="setGapminder('A', this)">A · 50%</button>
+            <button type="button" class="gap-btn" onclick="setGapminder('B', this)">B · 70%</button>
+            <button type="button" class="gap-btn" onclick="setGapminder('C', this)">C · 90%</button>
+          </div>
+        </section>
+
         <!-- STEP 1 -->
         <section class="card">
           <div class="eyebrow" id="ui-s1-eyebrow">STEP 01 • MAKE A GUESS (HYPOTHESIS)</div>
@@ -1099,14 +1112,6 @@
 
           <!-- Anonymous pilot results share -->
           <div class="share-box" id="ui-share-box">
-            <div style="font-size:12px;font-weight:700;color:var(--navy-900);" id="ui-gap-q">
-              Gapminder quiz — what did you answer?
-            </div>
-            <div style="display:flex;gap:8px;margin-top:6px;">
-              <button type="button" class="gap-btn" onclick="setGapminder('A', this)">A · 50%</button>
-              <button type="button" class="gap-btn" onclick="setGapminder('B', this)">B · 70%</button>
-              <button type="button" class="gap-btn" onclick="setGapminder('C', this)">C · 90%</button>
-            </div>
             <p style="font-size:11.5px;margin-top:6px;">
               <a id="ui-gap-link" href="https://upgrader.gapminder.org/q/6/" target="_blank" rel="noopener" style="color:var(--blue-500);font-weight:600;text-decoration:none;">Check the answer on Gapminder ↗</a>
             </p>
@@ -1274,7 +1279,8 @@
         tableTitle: "Water Used by Each Food (Highest First)",
         reflLabel: "Critical Thinking Reflection (Sent with your result):",
         reflPrompt: "Why was your first guess different from the result? Which food or meal surprised you the most? Why can't shoppers in Japan see this water?",
-        gapQ: "Gapminder quiz — what did you answer?",
+        gapEyebrow: "BEFORE YOU GUESS • GAPMINDER QUIZ",
+        gapQ: "In Gapminder's 2020 SDG quiz, approximately what percentage of people worldwide had access to basic drinking water within a 30-minute round trip?",
         gapLink: "Check the answer on Gapminder ↗",
         sendBtn: "Send my result to the class sheet (anonymous)",
         sendNote: "Anonymous — no name is sent. Your guess, total, top foods and reflection go to a shared sheet your teachers can see, for research on water use and SDG 6.",
@@ -1315,7 +1321,8 @@
         tableTitle: "食品ごとの使用水量（多い順）",
         reflLabel: "考察メモ（結果と一緒に送られます）:",
         reflPrompt: "なぜあなたの予想と計算結果にギャップが生まれましたか？最も驚いた食品は何ですか？また、なぜ日本ではこの大量の水が「見えない」のでしょうか？",
-        gapQ: "ギャップマインダークイズ — あなたの答えは？",
+        gapEyebrow: "予想の前に • ギャップマインダークイズ",
+        gapQ: "Gapminderの2020年SDGクイズでは、往復30分以内で基本的な飲料水を利用できる人は、世界人口のおよそ何％でしたか？",
         gapLink: "答えをGapminderで確認 ↗",
         sendBtn: "結果をクラスシートに送る（匿名）",
         sendNote: "匿名です。名前は送られません。あなたの予想・合計・上位の食品・考察は、先生が見られる共有シートに送られ、水の使用量とSDG 6の研究に使われます。",
@@ -1373,6 +1380,7 @@
       document.getElementById("ui-table-title").textContent = t.tableTitle;
       document.getElementById("ui-refl-label").textContent = t.reflLabel;
       document.getElementById("ui-refl-prompt").textContent = t.reflPrompt;
+      document.getElementById("ui-gap-eyebrow").textContent = t.gapEyebrow;
       document.getElementById("ui-gap-q").textContent = t.gapQ;
       document.getElementById("ui-gap-link").textContent = t.gapLink;
       if (!document.getElementById("send-btn").disabled) document.getElementById("send-btn-text").textContent = t.sendBtn;
